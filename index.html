@@ -1,0 +1,1584 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>汽车年检预约</title>
+    <style>
+        :root {
+            --primary: #1677ff;
+            --primary-dark: #0958d9;
+            --success: #52c41a;
+            --warning: #faad14;
+            --danger: #ff4d4f;
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-light: #9ca3af;
+            --border: #e5e7eb;
+            --border-light: #f0f0f0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.12);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 手机外壳模拟 */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @media (min-width: 431px) {
+            body {
+                padding: 20px 0;
+                align-items: flex-start;
+            }
+            .app-container {
+                min-height: auto;
+                border-radius: 28px;
+                margin-top: 10px;
+            }
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--bg);
+            letter-spacing: 0.5px;
+        }
+        .status-bar .time {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .status-icons {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .status-icons span {
+            font-size: 13px;
+        }
+
+        /* 导航栏 */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 12px;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+        .nav-back {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .nav-back:active {
+            transform: scale(0.93);
+            background: #f0f0f0;
+        }
+        .nav-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        /* 主内容区 */
+        .main-content {
+            padding: 0 16px 100px;
+        }
+
+        /* 步骤指示器 */
+        .steps-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 12px 20px 20px;
+            background: var(--bg);
+        }
+        .step-dot-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+        .step-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+            background: #e8e8ed;
+            color: #999;
+        }
+        .step-dot.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(22, 119, 255, 0.35);
+            transform: scale(1.08);
+        }
+        .step-dot.done {
+            background: var(--success);
+            color: #fff;
+        }
+        .step-line {
+            width: 40px;
+            height: 3px;
+            border-radius: 2px;
+            background: #e8e8ed;
+            transition: var(--transition);
+        }
+        .step-line.done {
+            background: var(--success);
+        }
+        .step-labels {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 10px 8px;
+            font-size: 11px;
+            color: var(--text-light);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .step-labels span.active-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid var(--border-light);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .card-icon.blue {
+            background: #e6f4ff;
+        }
+        .card-icon.green {
+            background: #f6ffed;
+        }
+        .card-icon.orange {
+            background: #fff7e6;
+        }
+        .card-icon.purple {
+            background: #f9f0ff;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* 检测站列表 */
+        .station-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            background: #fafbfc;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .station-item:last-child {
+            margin-bottom: 0;
+        }
+        .station-item.selected {
+            border-color: var(--primary);
+            background: #f0f7ff;
+            box-shadow: 0 2px 8px rgba(22, 119, 255, 0.1);
+        }
+        .station-item:active {
+            transform: scale(0.985);
+            background: #f0f0f5;
+        }
+        .station-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #e6f4ff, #d4e8ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .station-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .station-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+        .station-addr {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .station-meta {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .station-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: #f0f0f5;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .station-tag.green-tag {
+            background: #f6ffed;
+            color: #389e0d;
+        }
+        .station-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #d0d0d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+            font-size: 12px;
+            color: transparent;
+        }
+        .station-item.selected .station-check {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+        .station-distance {
+            font-size: 11px;
+            color: var(--text-light);
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* 日历 */
+        .calendar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 8px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .calendar::-webkit-scrollbar {
+            display: none;
+        }
+        .calendar-day {
+            flex-shrink: 0;
+            width: 58px;
+            padding: 10px 4px;
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            background: #fafbfc;
+            user-select: none;
+        }
+        .calendar-day:active {
+            transform: scale(0.93);
+        }
+        .calendar-day.selected {
+            border-color: var(--primary);
+            background: #f0f7ff;
+            box-shadow: 0 2px 8px rgba(22, 119, 255, 0.12);
+        }
+        .calendar-day .day-week {
+            font-size: 11px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .calendar-day .day-date {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 2px 0;
+            letter-spacing: -0.5px;
+        }
+        .calendar-day.selected .day-date {
+            color: var(--primary);
+        }
+        .calendar-day .day-month {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+        .calendar-day.today {
+            background: #fffbe6;
+            border-color: #ffe58f;
+        }
+        .calendar-day.unavailable {
+            opacity: 0.4;
+            pointer-events: none;
+            background: #f5f5f5;
+        }
+        .calendar-day .slots-remaining {
+            font-size: 10px;
+            color: #52c41a;
+            font-weight: 600;
+        }
+        .calendar-day .slots-few {
+            color: #faad14;
+        }
+
+        /* 时间段 */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .time-slot {
+            padding: 12px 8px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid var(--border-light);
+            transition: var(--transition);
+            font-size: 13px;
+            font-weight: 600;
+            background: #fafbfc;
+            user-select: none;
+            letter-spacing: -0.2px;
+        }
+        .time-slot:active {
+            transform: scale(0.94);
+        }
+        .time-slot.selected {
+            border-color: var(--primary);
+            background: #f0f7ff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(22, 119, 255, 0.1);
+        }
+        .time-slot.unavailable {
+            opacity: 0.35;
+            pointer-events: none;
+            text-decoration: line-through;
+            background: #f9f9f9;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+            letter-spacing: -0.1px;
+        }
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border-light);
+            font-size: 15px;
+            font-family: inherit;
+            background: #fafbfc;
+            transition: var(--transition);
+            color: var(--text);
+            -webkit-appearance: none;
+            appearance: none;
+            letter-spacing: -0.2px;
+        }
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(22, 119, 255, 0.08);
+        }
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        .form-hint {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: -0.2px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(22, 119, 255, 0.3);
+        }
+        .btn-primary:active {
+            background: var(--primary-dark);
+            transform: scale(0.96);
+            box-shadow: 0 3px 10px rgba(22, 119, 255, 0.2);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-outline:active {
+            background: #f0f7ff;
+            transform: scale(0.96);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        /* 底部固定按钮 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            padding: 14px 16px 24px;
+            background: linear-gradient(transparent, var(--bg) 30%, var(--bg));
+            z-index: 99;
+            display: flex;
+            gap: 10px;
+        }
+        @media (min-width: 431px) {
+            .bottom-bar {
+                position: sticky;
+                bottom: auto;
+                padding: 14px 16px 20px;
+                background: var(--bg);
+                border-radius: 0 0 28px 28px;
+            }
+        }
+
+        /* 预约成功 */
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #f6ffed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 20px auto;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .appointment-code {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 14px;
+        }
+        .detail-row .label {
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .detail-row .value {
+            font-weight: 600;
+            text-align: right;
+            color: var(--text);
+        }
+
+        /* 标签切换 */
+        .tab-switch {
+            display: flex;
+            background: #e8e8ed;
+            border-radius: 50px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            letter-spacing: -0.2px;
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* 预约记录卡片 */
+        .record-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+        .record-card .status-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .status-badge.confirmed {
+            background: #f6ffed;
+            color: #389e0d;
+        }
+        .status-badge.pending {
+            background: #fff7e6;
+            color: #d48806;
+        }
+        .status-badge.completed {
+            background: #f0f0f5;
+            color: #6b7280;
+        }
+        .record-plate {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+        .record-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #1a1a2e;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 999;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            letter-spacing: -0.1px;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 430px;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 16px 30px;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: #d0d0d8;
+            border-radius: 2px;
+            margin: 0 auto 16px;
+        }
+
+        .highlight-text {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-2 {
+            margin-top: 8px;
+        }
+        .mt-3 {
+            margin-top: 12px;
+        }
+        .mt-4 {
+            margin-top: 16px;
+        }
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+        .mb-3 {
+            margin-bottom: 12px;
+        }
+
+        /* 省份简称选择 */
+        .plate-prefix {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .plate-prefix .form-select {
+            width: 80px;
+            flex-shrink: 0;
+        }
+        .plate-prefix .form-input {
+            flex: 1;
+        }
+
+        /* 脉冲动画 */
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(22, 119, 255, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(22, 119, 255, 0);
+            }
+        }
+        .pulse-ring {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <span class="time" id="statusTime">9:41</span>
+            <div class="status-icons">
+                <span>📶</span><span>📡</span><span>🔋</span>
+            </div>
+        </div>
+
+        <!-- 导航栏 -->
+        <div class="nav-bar" id="navBar">
+            <button class="nav-back" id="btnBack" title="返回" style="visibility:hidden;">←</button>
+            <span class="nav-title" id="navTitle">🚗 年检预约</span>
+            <button class="nav-action" id="btnRecords" title="我的预约">📋</button>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-content" id="mainContent"></div>
+
+        <!-- 底部按钮 -->
+        <div class="bottom-bar" id="bottomBar"></div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- 弹窗容器 -->
+        <div id="modalContainer"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ 数据 ============
+            const provinces = ['京', '津', '沪', '渝', '冀', '豫', '云', '辽', '黑', '湘', '皖', '鲁', '新', '苏', '浙', '赣', '鄂',
+                '桂', '甘', '晋', '蒙', '陕', '吉', '闽', '贵', '粤', '青', '藏', '川', '宁', '琼'
+            ];
+
+            const stations = [
+                { id: 1, name: '城东机动车检测中心', addr: '芙蓉区远大一路168号', distance: '3.2km', slots: 45, rating: 4.8,
+                    tags: ['大型站', '周末营业'] },
+                { id: 2, name: '星沙车辆检测站', addr: '星沙经济开发区开元路55号', distance: '6.8km', slots: 30, rating: 4.6,
+                    tags: ['快速通道', '免费茶饮'] },
+                { id: 3, name: '河西高新检测站', addr: '岳麓区麓谷大道288号', distance: '5.1km', slots: 22, rating: 4.7,
+                tags: ['新车专线'] },
+                { id: 4, name: '天心区安顺检测站', addr: '天心区韶山南路120号', distance: '2.5km', slots: 38, rating: 4.5,
+                    tags: ['排队较短', '交通便利'] },
+                { id: 5, name: '雨花区通达检测中心', addr: '雨花区万家丽中路66号', distance: '4.0km', slots: 15, rating: 4.9,
+                tags: ['五星好评', 'VIP休息室'] },
+            ];
+
+            const timeSlotsTemplate = [
+                '08:30-09:30', '09:30-10:30', '10:30-11:30',
+                '13:00-14:00', '14:00-15:00', '15:00-16:00',
+                '16:00-17:00',
+            ];
+
+            // ============ 状态 ============
+            const state = {
+                currentPage: 'booking', // 'booking' | 'records' | 'success'
+                currentStep: 1, // 1=选检测站, 2=选时间, 3=填信息, 4=确认
+                selectedStation: null,
+                selectedDate: null,
+                selectedTimeSlot: null,
+                platePrefix: '湘',
+                plateNumber: '',
+                vehicleType: '小型轿车',
+                ownerName: '',
+                ownerPhone: '',
+                vin: '',
+                appointments: [], // 预约记录
+            };
+
+            // 初始化一些示例预约记录
+            const now = new Date();
+            state.appointments = [{
+                id: 'AP20240601001',
+                stationName: '城东机动车检测中心',
+                date: '2024-06-15',
+                timeSlot: '09:30-10:30',
+                plate: '湘A·8K36L',
+                vehicleType: '小型轿车',
+                status: 'confirmed',
+                createdAt: new Date(now - 86400000 * 5).toISOString(),
+            }, {
+                id: 'AP20240528002',
+                stationName: '天心区安顺检测站',
+                date: '2024-05-30',
+                timeSlot: '14:00-15:00',
+                plate: '湘A·2P71M',
+                vehicleType: '小型SUV',
+                status: 'completed',
+                createdAt: new Date(now - 86400000 * 20).toISOString(),
+            }, ];
+
+            // 生成日历日期
+            function generateCalendarDays() {
+                const days = [];
+                const today = new Date();
+                for (let i = 0; i < 14; i++) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() + i);
+                    const dayOfWeek = d.getDay();
+                    const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                    // 模拟：周末可预约名额少一些
+                    const slotsRemaining = isWeekend ? Math.floor(Math.random() * 8) + 1 : Math.floor(Math
+                    .random() * 20) + 10;
+                    days.push({
+                        date: d,
+                        dateStr: formatDate(d),
+                        weekDay: weekNames[dayOfWeek],
+                        monthStr: (d.getMonth() + 1) + '月',
+                        isToday: i === 0,
+                        isWeekend,
+                        slotsRemaining,
+                        available: slotsRemaining > 0,
+                    });
+                }
+                return days;
+            }
+
+            function formatDate(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            function formatDateCN(dateStr) {
+                const parts = dateStr.split('-');
+                return `${parts[0]}年${parseInt(parts[1])}月${parseInt(parts[2])}日`;
+            }
+
+            // ============ DOM引用 ============
+            const $mainContent = document.getElementById('mainContent');
+            const $bottomBar = document.getElementById('bottomBar');
+            const $navTitle = document.getElementById('navTitle');
+            const $btnBack = document.getElementById('btnBack');
+            const $btnRecords = document.getElementById('btnRecords');
+            const $toast = document.getElementById('toast');
+            const $modalContainer = document.getElementById('modalContainer');
+            const $statusTime = document.getElementById('statusTime');
+
+            // 更新时间
+            function updateStatusTime() {
+                const now = new Date();
+                $statusTime.textContent = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes()
+                    .toString().padStart(2, '0');
+            }
+            updateStatusTime();
+            setInterval(updateStatusTime, 30000);
+
+            // Toast
+            let toastTimer;
+
+            function showToast(msg) {
+                clearTimeout(toastTimer);
+                $toast.textContent = msg;
+                $toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    $toast.classList.remove('show');
+                }, 2000);
+            }
+
+            // ============ 渲染 ============
+            function render() {
+                if (state.currentPage === 'booking') {
+                    renderBookingPage();
+                } else if (state.currentPage === 'records') {
+                    renderRecordsPage();
+                } else if (state.currentPage === 'success') {
+                    renderSuccessPage();
+                }
+                updateNavBar();
+                updateBottomBar();
+            }
+
+            function updateNavBar() {
+                if (state.currentPage === 'records') {
+                    $navTitle.textContent = '📋 我的预约';
+                    $btnBack.style.visibility = 'visible';
+                    $btnRecords.style.visibility = 'hidden';
+                } else if (state.currentPage === 'success') {
+                    $navTitle.textContent = '✅ 预约成功';
+                    $btnBack.style.visibility = 'visible';
+                    $btnRecords.style.visibility = 'hidden';
+                } else {
+                    $navTitle.textContent = '🚗 年检预约';
+                    $btnBack.style.visibility = 'hidden';
+                    $btnRecords.style.visibility = 'visible';
+                }
+            }
+
+            function updateBottomBar() {
+                if (state.currentPage === 'booking') {
+                    $bottomBar.style.display = 'flex';
+                    if (state.currentStep === 1) {
+                        $bottomBar.innerHTML = `
+                            <button class="btn btn-primary pulse-ring" id="btnNext1" ${!state.selectedStation ? 'disabled' : ''}>
+                                下一步：选择时间 →
+                            </button>
+                        `;
+                        const btn = document.getElementById('btnNext1');
+                        if (btn) btn.addEventListener('click', () => {
+                            if (!state.selectedStation) return showToast('请先选择检测站');
+                            state.currentStep = 2;
+                            state.selectedDate = null;
+                            state.selectedTimeSlot = null;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    } else if (state.currentStep === 2) {
+                        $bottomBar.innerHTML = `
+                            <button class="btn btn-outline" id="btnPrev2">← 上一步</button>
+                            <button class="btn btn-primary" id="btnNext2" ${!state.selectedDate || !state.selectedTimeSlot ? 'disabled' : ''}>
+                                下一步：填写信息 →
+                            </button>
+                        `;
+                        document.getElementById('btnPrev2').addEventListener('click', () => {
+                            state.currentStep = 1;
+                            state.selectedDate = null;
+                            state.selectedTimeSlot = null;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                        document.getElementById('btnNext2').addEventListener('click', () => {
+                            if (!state.selectedDate || !state.selectedTimeSlot) return showToast(
+                                '请选择日期和时间');
+                            state.currentStep = 3;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    } else if (state.currentStep === 3) {
+                        $bottomBar.innerHTML = `
+                            <button class="btn btn-outline" id="btnPrev3">← 上一步</button>
+                            <button class="btn btn-primary" id="btnNext3">确认预约 →</button>
+                        `;
+                        document.getElementById('btnPrev3').addEventListener('click', () => {
+                            state.currentStep = 2;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                        document.getElementById('btnNext3').addEventListener('click', () => {
+                            if (!validateForm()) return;
+                            state.currentStep = 4;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    } else if (state.currentStep === 4) {
+                        $bottomBar.innerHTML = `
+                            <button class="btn btn-outline" id="btnPrev4">← 修改</button>
+                            <button class="btn btn-primary" id="btnConfirm">✅ 提交预约</button>
+                        `;
+                        document.getElementById('btnPrev4').addEventListener('click', () => {
+                            state.currentStep = 3;
+                            render();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                        document.getElementById('btnConfirm').addEventListener('click', submitAppointment);
+                    }
+                } else if (state.currentPage === 'records') {
+                    $bottomBar.style.display = 'flex';
+                    $bottomBar.innerHTML = `
+                        <button class="btn btn-primary" id="btnNewBooking">+ 新建预约</button>
+                    `;
+                    document.getElementById('btnNewBooking').addEventListener('click', () => {
+                        state.currentPage = 'booking';
+                        state.currentStep = 1;
+                        state.selectedStation = null;
+                        state.selectedDate = null;
+                        state.selectedTimeSlot = null;
+                        render();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                } else if (state.currentPage === 'success') {
+                    $bottomBar.style.display = 'flex';
+                    $bottomBar.innerHTML = `
+                        <button class="btn btn-outline" id="btnViewRecords">查看我的预约</button>
+                        <button class="btn btn-primary" id="btnNewAppt">再约一辆车</button>
+                    `;
+                    document.getElementById('btnViewRecords').addEventListener('click', () => {
+                        state.currentPage = 'records';
+                        render();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                    document.getElementById('btnNewAppt').addEventListener('click', () => {
+                        state.currentPage = 'booking';
+                        state.currentStep = 1;
+                        state.selectedStation = null;
+                        state.selectedDate = null;
+                        state.selectedTimeSlot = null;
+                        state.plateNumber = '';
+                        state.ownerName = '';
+                        state.ownerPhone = '';
+                        state.vin = '';
+                        render();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                }
+            }
+
+            function validateForm() {
+                if (!state.plateNumber || state.plateNumber.trim().length < 4) {
+                    showToast('请输入完整的车牌号码');
+                    return false;
+                }
+                if (!state.ownerName || state.ownerName.trim().length < 1) {
+                    showToast('请输入车主姓名');
+                    return false;
+                }
+                if (!state.ownerPhone || !/^1[3-9]\d{9}$/.test(state.ownerPhone.trim())) {
+                    showToast('请输入正确的手机号码');
+                    return false;
+                }
+                return true;
+            }
+
+            function submitAppointment() {
+                const appointment = {
+                    id: 'AP' + new Date().getFullYear() +
+                        String(new Date().getMonth() + 1).padStart(2, '0') +
+                        String(new Date().getDate()).padStart(2, '0') +
+                        String(Math.floor(Math.random() * 900) + 100),
+                    stationName: state.selectedStation.name,
+                    date: state.selectedDate,
+                    timeSlot: state.selectedTimeSlot,
+                    plate: state.platePrefix + 'A·' + state.plateNumber.trim().toUpperCase(),
+                    vehicleType: state.vehicleType,
+                    status: 'confirmed',
+                    createdAt: new Date().toISOString(),
+                };
+                state.appointments.unshift(appointment);
+                state.currentPage = 'success';
+                state.currentStep = 1;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function renderBookingPage() {
+                let html = '';
+
+                // 步骤指示器
+                const steps = [
+                    { num: 1, label: '选检测站' },
+                    { num: 2, label: '选时间' },
+                    { num: 3, label: '填信息' },
+                    { num: 4, label: '确认' },
+                ];
+                html += '<div class="steps-indicator"><div class="step-dot-wrapper">';
+                steps.forEach((s, i) => {
+                    if (i > 0) {
+                        html +=
+                            `<div class="step-line ${state.currentStep > i + 1 ? 'done' : ''}"></div>`;
+                    }
+                    let dotClass = '';
+                    if (state.currentStep === s.num) dotClass = 'active';
+                    else if (state.currentStep > s.num) dotClass = 'done';
+                    html +=
+                        `<div class="step-dot ${dotClass}">${state.currentStep > s.num ? '✓' : s.num}</div>`;
+                });
+                html += '</div></div>';
+                html += '<div class="step-labels">';
+                steps.forEach((s, i) => {
+                    html +=
+                        `<span class="${state.currentStep === s.num ? 'active-label' : ''}">${s.label}</span>`;
+                });
+                html += '</div>';
+
+                // 步骤内容
+                if (state.currentStep === 1) {
+                    html += renderStep1();
+                } else if (state.currentStep === 2) {
+                    html += renderStep2();
+                } else if (state.currentStep === 3) {
+                    html += renderStep3();
+                } else if (state.currentStep === 4) {
+                    html += renderStep4();
+                }
+
+                $mainContent.innerHTML = html;
+
+                // 绑定事件
+                if (state.currentStep === 1) bindStep1Events();
+                if (state.currentStep === 2) bindStep2Events();
+                if (state.currentStep === 3) bindStep3Events();
+            }
+
+            function renderStep1() {
+                let html = '<div class="card">';
+                html +=
+                    '<div class="card-header"><div class="card-icon blue">🏢</div><div><div class="card-title">选择检测站</div><div class="card-subtitle">请选择就近的机动车检测站</div></div></div>';
+                stations.forEach(s => {
+                    const sel = state.selectedStation && state.selectedStation.id === s.id;
+                    html += `
+                        <div class="station-item ${sel ? 'selected' : ''}" data-station-id="${s.id}">
+                            <div class="station-avatar">🏭</div>
+                            <div class="station-info">
+                                <div class="station-name">${s.name}</div>
+                                <div class="station-addr">📍 ${s.addr}</div>
+                                <div class="station-meta">
+                                    <span class="station-tag">⭐ ${s.rating}</span>
+                                    <span class="station-tag green-tag">余${s.slots}位</span>
+                                    ${s.tags.map(t => `<span class="station-tag">${t}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="station-distance">${s.distance}</div>
+                            <div class="station-check">✓</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                return html;
+            }
+
+            function bindStep1Events() {
+                document.querySelectorAll('.station-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.stationId);
+                        state.selectedStation = stations.find(s => s.id === id);
+                        render();
+                    });
+                });
+            }
+
+            function renderStep2() {
+                const calendarDays = generateCalendarDays();
+                let html = '';
+
+                // 已选检测站信息
+                html += '<div class="card" style="padding:14px 18px;">';
+                html +=
+                    '<div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span>🏭</span><span style="font-weight:700;">' +
+                    state.selectedStation.name + '</span><span style="color:#6b7280;font-size:12px;">' + state
+                    .selectedStation.distance + '</span></div>';
+                html += '</div>';
+
+                // 日历
+                html += '<div class="card">';
+                html +=
+                    '<div class="card-header"><div class="card-icon orange">📅</div><div><div class="card-title">选择日期</div><div class="card-subtitle">可预约未来14天</div></div></div>';
+                html += '<div class="calendar" id="calendarContainer">';
+                calendarDays.forEach((d, i) => {
+                    const sel = state.selectedDate === d.dateStr;
+                    const unavail = !d.available;
+                    let slotsClass = 'slots-remaining';
+                    if (d.slotsRemaining <= 3) slotsClass += ' slots-few';
+                    html += `
+                        <div class="calendar-day ${sel ? 'selected' : ''} ${d.isToday ? 'today' : ''} ${unavail ? 'unavailable' : ''}"
+                             data-date="${d.dateStr}" data-available="${d.available}">
+                            <div class="day-week">${d.isToday ? '今天' : d.weekDay}</div>
+                            <div class="day-date">${d.date.getDate()}</div>
+                            <div class="day-month">${d.monthStr}</div>
+                            ${d.available ? `<div class="${slotsClass}">余${d.slotsRemaining}位</div>` : '<div style="font-size:10px;color:#ccc;">已满</div>'}
+                        </div>
+                    `;
+                });
+                html += '</div></div>';
+
+                // 时间段
+                html += '<div class="card" id="timeSlotsCard">';
+                html +=
+                    '<div class="card-header"><div class="card-icon green">🕐</div><div><div class="card-title">选择时间段</div><div class="card-subtitle">' +
+                    (state.selectedDate ? '已选日期：' + formatDateCN(state.selectedDate) :
+                        '请先选择日期') + '</div></div></div>';
+                html += '<div class="time-slots" id="timeSlotsContainer">';
+                const unavailableSlots = state.selectedDate ? [] : timeSlotsTemplate;
+                // 模拟某些时段不可用
+                const randUnavailable = new Set();
+                if (state.selectedDate) {
+                    const count = Math.floor(Math.random() * 3);
+                    for (let i = 0; i < count; i++) {
+                        randUnavailable.add(Math.floor(Math.random() * timeSlotsTemplate.length));
+                    }
+                }
+                timeSlotsTemplate.forEach((slot, i) => {
+                    const isUnavail = !state.selectedDate || randUnavailable.has(i);
+                    const sel = state.selectedTimeSlot === slot;
+                    html += `
+                        <div class="time-slot ${sel ? 'selected' : ''} ${isUnavail ? 'unavailable' : ''}"
+                             data-slot="${slot}" data-available="${!isUnavail}">
+                            ${slot}
+                        </div>
+                    `;
+                });
+                html += '</div></div>';
+
+                return html;
+            }
+
+            function bindStep2Events() {
+                document.querySelectorAll('.calendar-day[data-available="true"]').forEach(day => {
+                    day.addEventListener('click', function() {
+                        state.selectedDate = this.dataset.date;
+                        state.selectedTimeSlot = null;
+                        render();
+                        // 滚动日历到可见位置
+                        const cal = document.getElementById('calendarContainer');
+                        if (cal && this.offsetLeft > cal.clientWidth) {
+                            cal.scrollTo({ left: this.offsetLeft - 60, behavior: 'smooth' });
+                        }
+                    });
+                });
+                document.querySelectorAll('.time-slot[data-available="true"]').forEach(slot => {
+                    slot.addEventListener('click', function() {
+                        state.selectedTimeSlot = this.dataset.slot;
+                        render();
+                    });
+                });
+                // 滚动日历到今天或已选日期
+                setTimeout(() => {
+                    const cal = document.getElementById('calendarContainer');
+                    if (cal && state.selectedDate) {
+                        const selDay = cal.querySelector('.calendar-day.selected');
+                        if (selDay && selDay.offsetLeft > cal.clientWidth) {
+                            cal.scrollTo({ left: selDay.offsetLeft - 60, behavior: 'smooth' });
+                        }
+                    }
+                }, 100);
+            }
+
+            function renderStep3() {
+                let html = '';
+                html += '<div class="card">';
+                html +=
+                    '<div class="card-header"><div class="card-icon purple">🚙</div><div><div class="card-title">车辆信息</div><div class="card-subtitle">请准确填写车辆相关信息</div></div></div>';
+                html += '<div class="form-group"><label class="form-label">车牌号码</label>';
+                html += '<div class="plate-prefix">';
+                html +=
+                    `<select class="form-select" id="platePrefix" style="width:70px;">${provinces.map(p => `<option value="${p}" ${state.platePrefix === p ? 'selected' : ''}>${p}</option>`).join('')}</select>`;
+                html += '<span style="font-weight:700;font-size:18px;color:#6b7280;">A·</span>';
+                html +=
+                    `<input type="text" class="form-input" id="plateNumber" placeholder="8K36L" value="${state.plateNumber}" maxlength="6" style="flex:1;text-transform:uppercase;">`;
+                html += '</div></div>';
+                html += '<div class="form-group"><label class="form-label">车辆类型</label>';
+                html +=
+                    `<select class="form-select" id="vehicleType"><option value="小型轿车" ${state.vehicleType==='小型轿车'?'selected':''}>小型轿车</option><option value="小型SUV" ${state.vehicleType==='小型SUV'?'selected':''}>小型SUV</option><option value="小型MPV" ${state.vehicleType==='小型MPV'?'selected':''}>小型MPV</option><option value="中型客车" ${state.vehicleType==='中型客车'?'selected':''}>中型客车</option><option value="轻型货车" ${state.vehicleType==='轻型货车'?'selected':''}>轻型货车</option></select>`;
+                html += '</div>';
+                html += '<div class="form-group"><label class="form-label">车架号（VIN）后6位</label>';
+                html +=
+                    `<input type="text" class="form-input" id="vinInput" placeholder="选填" value="${state.vin}" maxlength="6" style="text-transform:uppercase;">`;
+                html += '<div class="form-hint">💡 行驶证上可找到车架号，选填</div></div>';
+                html += '</div>';
+
+                html += '<div class="card">';
+                html +=
+                    '<div class="card-header"><div class="card-icon blue">👤</div><div><div class="card-title">车主信息</div><div class="card-subtitle">用于接收预约通知</div></div></div>';
+                html += '<div class="form-group"><label class="form-label">车主姓名</label>';
+                html +=
+                    `<input type="text" class="form-input" id="ownerName" placeholder="请输入姓名" value="${state.ownerName}">`;
+                html += '</div>';
+                html += '<div class="form-group"><label class="form-label">手机号码</label>';
+                html +=
+                    `<input type="tel" class="form-input" id="ownerPhone" placeholder="请输入手机号" value="${state.ownerPhone}" maxlength="11">`;
+                html += '<div class="form-hint">📱 预约成功后将发送短信通知</div></div>';
+                html += '</div>';
+
+                return html;
+            }
+
+            function bindStep3Events() {
+                const platePrefixEl = document.getElementById('platePrefix');
+                const plateNumberEl = document.getElementById('plateNumber');
+                const vehicleTypeEl = document.getElementById('vehicleType');
+                const vinEl = document.getElementById('vinInput');
+                const ownerNameEl = document.getElementById('ownerName');
+                const ownerPhoneEl = document.getElementById('ownerPhone');
+
+                if (platePrefixEl) platePrefixEl.addEventListener('change', function() { state.platePrefix = this
+                        .value; });
+                if (plateNumberEl) plateNumberEl.addEventListener('input', function() { state.plateNumber = this
+                        .value; });
+                if (vehicleTypeEl) vehicleTypeEl.addEventListener('change', function() { state.vehicleType = this
+                        .value; });
+                if (vinEl) vinEl.addEventListener('input', function() { state.vin = this.value; });
+                if (ownerNameEl) ownerNameEl.addEventListener('input', function() { state.ownerName = this.value; });
+                if (ownerPhoneEl) ownerPhoneEl.addEventListener('input', function() { state.ownerPhone = this.value; });
+            }
+
+            function renderStep4() {
+                let html = '';
+                html += '<div class="card">';
+                html += '<div style="text-align:center;margin-bottom:12px;">';
+                html += '<div style="font-size:40px;margin-bottom:4px;">📋</div>';
+                html += '<div style="font-size:18px;font-weight:700;">预约信息确认</div>';
+                html += '<div style="font-size:12px;color:#6b7280;">请仔细核对以下信息</div>';
+                html += '</div>';
+                html += '<div class="detail-row"><span class="label">检测站</span><span class="value">' + state
+                    .selectedStation.name + '</span></div>';
+                html += '<div class="detail-row"><span class="label">地址</span><span class="value" style="font-size:12px;">' +
+                    state.selectedStation.addr + '</span></div>';
+                html += '<div class="detail-row"><span class="label">预约日期</span><span class="value highlight-text">' +
+                    formatDateCN(state.selectedDate) + '</span></div>';
+                html += '<div class="detail-row"><span class="label">时间段</span><span class="value highlight-text">' + state
+                    .selectedTimeSlot + '</span></div>';
+                html += '<div class="detail-row"><span class="label">车牌号</span><span class="value" style="font-size:18px;letter-spacing:2px;">' +
+                    state.platePrefix + 'A·' + state.plateNumber.trim().toUpperCase() + '</span></div>';
+                html += '<div class="detail-row"><span class="label">车辆类型</span><span class="value">' + state.vehicleType +
+                    '</span></div>';
+                html += '<div class="detail-row"><span class="label">车主</span><span class="value">' + state.ownerName +
+                    '</span></div>';
+                html += '<div class="detail-row"><span class="label">手机号</span><span class="value">' + state.ownerPhone +
+                    '</span></div>';
+                if (state.vin) {
+                    html += '<div class="detail-row"><span class="label">VIN后6位</span><span class="value">' + state.vin
+                        .toUpperCase() + '</span></div>';
+                }
+                html += '</div>';
+                html +=
+                    '<div style="padding:12px 16px;background:#fffbe6;border-radius:12px;font-size:12px;color:#8c6d00;text-align:center;">⚠️ 请确认信息无误后提交，预约成功后请按时到达检测站</div>';
+                return html;
+            }
+
+            function renderRecordsPage() {
+                let html = '';
+                html += '<div style="padding-top:4px;">';
+                if (state.appointments.length === 0) {
+                    html +=
+                        '<div style="text-align:center;padding:60px 20px;"><div style="font-size:60px;">📭</div><div style="font-size:16px;font-weight:600;margin-top:12px;color:#6b7280;">暂无预约记录</div><div style="font-size:13px;color:#9ca3af;margin-top:4px;">点击下方按钮新建预约</div></div>';
+                } else {
+                    // 标签切换
+                    html += '<div class="tab-switch" id="recordTabs">';
+                    html += '<button class="tab-btn active" data-filter="all">全部</button>';
+                    html += '<button class="tab-btn" data-filter="confirmed">已确认</button>';
+                    html += '<button class="tab-btn" data-filter="completed">已完成</button>';
+                    html += '</div>';
+                    html += '<div id="recordsList">';
+                    state.appointments.forEach(appt => {
+                        const statusClass = appt.status === 'confirmed' ? 'confirmed' : appt.status ===
+                            'completed' ? 'completed' : 'pending';
+                        const statusText = appt.status === 'confirmed' ? '已确认' : appt.status ===
+                            'completed' ? '已完成' : '待处理';
+                        html += `
+                            <div class="record-card" data-status="${appt.status}">
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                <div class="record-plate">${appt.plate}</div>
+                                <div class="record-detail">
+                                    <div>🏭 ${appt.stationName}</div>
+                                    <div>📅 ${formatDateCN(appt.date)} | 🕐 ${appt.timeSlot}</div>
+                                    <div style="margin-top:2px;font-size:11px;color:#9ca3af;">预约编号：${appt.id}</div>
+                                </div>
+                                ${appt.status === 'confirmed' ? `<button class="btn btn-outline mt-3" style="font-size:13px;padding:8px 16px;border-radius:20px;" onclick="window._cancelAppt('${appt.id}')">取消预约</button>` : ''}
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+                $mainContent.innerHTML = html;
+
+                // 绑定标签切换
+                const tabBtns = document.querySelectorAll('#recordTabs .tab-btn');
+                if (tabBtns.length > 0) {
+                    tabBtns.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            tabBtns.forEach(b => b.classList.remove('active'));
+                            this.classList.add('active');
+                            const filter = this.dataset.filter;
+                            document.querySelectorAll('#recordsList .record-card')
+                                .forEach(card => {
+                                    if (filter === 'all' || card.dataset.status ===
+                                        filter) {
+                                        card.style.display = 'block';
+                                    } else {
+                                        card.style.display = 'none';
+                                    }
+                                });
+                        });
+                    });
+                }
+
+                // 取消预约功能
+                window._cancelAppt = function(id) {
+                    showModal('确认取消预约？', '取消后将无法恢复，如需检测请重新预约。', '确认取消', '再想想', () => {
+                        state.appointments = state.appointments.filter(a => a.id !== id);
+                        render();
+                        showToast('预约已取消');
+                    });
+                };
+            }
+
+            function renderSuccessPage() {
+                const latest = state.appointments[0];
+                let html = '';
+                html += '<div class="card" style="text-align:center;">';
+                html += '<div class="success-icon">✅</div>';
+                html += '<div style="font-size:20px;font-weight:700;">预约成功！</div>';
+                html += '<div style="font-size:13px;color:#6b7280;margin-top:4px;">请按时前往检测站办理年检</div>';
+                html += '<div class="appointment-code">' + (latest ? latest.id : '') + '</div>';
+                html += '<div style="font-size:11px;color:#9ca3af;">预约编号</div>';
+                html += '</div>';
+                if (latest) {
+                    html += '<div class="card">';
+                    html += '<div style="font-weight:700;margin-bottom:10px;">📋 预约详情</div>';
+                    html += '<div class="detail-row"><span class="label">检测站</span><span class="value">' + latest
+                        .stationName + '</span></div>';
+                    html += '<div class="detail-row"><span class="label">日期</span><span class="value">' + formatDateCN(
+                        latest.date) + '</span></div>';
+                    html += '<div class="detail-row"><span class="label">时间段</span><span class="value">' + latest
+                        .timeSlot + '</span></div>';
+                    html += '<div class="detail-row"><span class="label">车牌号</span><span class="value" style="font-size:17px;letter-spacing:2px;">' +
+                        latest.plate + '</span></div>';
+                    html += '</div>';
+                }
+                html +=
+                    '<div style="padding:14px;background:#f6ffed;border-radius:12px;font-size:12px;color:#389e0d;text-align:center;">💡 温馨提示：请携带行驶证、身份证原件及交强险保单</div>';
+                $mainContent.innerHTML = html;
+            }
+
+            // 弹窗
+            function showModal(title, message, confirmText, cancelText, onConfirm) {
+                $modalContainer.innerHTML = `
+                    <div class="modal-overlay" id="modalOverlay">
+                        <div class="modal-sheet">
+                            <div class="modal-handle"></div>
+                            <div style="font-size:17px;font-weight:700;text-align:center;margin-bottom:8px;">${title}</div>
+                            <div style="font-size:14px;color:#6b7280;text-align:center;margin-bottom:20px;">${message}</div>
+                            <button class="btn btn-primary mb-2" id="modalConfirm">${confirmText}</button>
+                            <button class="btn btn-outline" id="modalCancel">${cancelText}</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('modalConfirm').addEventListener('click', () => {
+                    closeModal();
+                    if (onConfirm) onConfirm();
+                });
+                document.getElementById('modalCancel').addEventListener('click', closeModal);
+                document.getElementById('modalOverlay').addEventListener('click', function(e) {
+                    if (e.target === this) closeModal();
+                });
+            }
+
+            function closeModal() {
+                $modalContainer.innerHTML = '';
+            }
+
+            // ============ 导航事件 ============
+            $btnBack.addEventListener('click', () => {
+                if (state.currentPage === 'records' || state.currentPage === 'success') {
+                    state.currentPage = 'booking';
+                    state.currentStep = 1;
+                    state.selectedStation = null;
+                    state.selectedDate = null;
+                    state.selectedTimeSlot = null;
+                    render();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            $btnRecords.addEventListener('click', () => {
+                state.currentPage = 'records';
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // ============ 初始渲染 ============
+            render();
+
+            console.log('🚗 汽车年检预约小程序已就绪');
+            console.log('  📋 功能：选择检测站 → 选择日期时间 → 填写信息 → 确认预约');
+            console.log('  💡 点击右上角📋查看预约记录');
+            console.log('  ✅ 所有数据存储在内存中，刷新后会重置');
+        })();
+    </script>
+</body>
+</html>
